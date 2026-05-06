@@ -202,14 +202,14 @@ export async function getJobsAction(filters = {}) {
         return new Date(b.createdAt) - new Date(a.createdAt);
     });
 
-    return scoredJobs;
+    return JSON.parse(JSON.stringify(scoredJobs));
 }
 
 export async function getJobAction(id) {
     await connectDB();
     const job = await Job.findById(id).populate('companyId', 'companyName description profilePic').lean();
     if (!job) return null;
-    return { ...job, _id: job._id.toString(), companyId: { ...job.companyId, _id: job.companyId._id.toString() } };
+    return JSON.parse(JSON.stringify(job));
 }
 
 export async function createJobAction(data) {
@@ -361,11 +361,7 @@ export async function getSavedJobsAction() {
         populate: { path: 'companyId', select: 'companyName profilePic' }
     }).lean();
 
-    return user.savedJobs?.map(j => ({
-        ...j,
-        _id: j._id.toString(),
-        companyId: j.companyId ? { ...j.companyId, _id: j.companyId._id.toString() } : null
-    })) || [];
+    return JSON.parse(JSON.stringify(user.savedJobs || []));
 }
 
 export async function getSeekerApplicationsAction() {
@@ -377,12 +373,7 @@ export async function getSeekerApplicationsAction() {
         populate: { path: 'companyId', select: 'companyName profilePic' }
     }).sort({ createdAt: -1 }).lean();
 
-    return apps.map(a => ({
-        ...a,
-        _id: a._id.toString(),
-        jobId: a.jobId ? { ...a.jobId, _id: a.jobId._id.toString(), companyId: a.jobId.companyId ? { companyName: a.jobId.companyId.companyName, profilePic: a.jobId.companyId.profilePic } : null } : null,
-        seekerId: a.seekerId.toString()
-    }));
+    return JSON.parse(JSON.stringify(apps));
 }
 
 export async function getCompanyJobsAction() {
@@ -391,7 +382,7 @@ export async function getCompanyJobsAction() {
     await connectDB();
     const companyOwnerId = auth.role === 'employee' ? auth.companyId : auth.userId;
     const jobs = await Job.find({ companyId: companyOwnerId }).sort({ createdAt: -1 }).lean();
-    return jobs.map(j => ({ ...j, _id: j._id.toString(), companyId: j.companyId.toString() }));
+    return JSON.parse(JSON.stringify(jobs));
 }
 
 export async function getJobApplicantsAction(jobId) {
@@ -405,12 +396,7 @@ export async function getJobApplicantsAction(jobId) {
     if (!job) throw new Error("Unauthorized");
 
     const apps = await Application.find({ jobId }).populate('seekerId', 'name email skills education').sort({ createdAt: -1 }).lean();
-    return apps.map(a => ({
-        ...a,
-        _id: a._id.toString(),
-        jobId: a.jobId.toString(),
-        seekerId: { ...a.seekerId, _id: a.seekerId._id.toString() }
-    }));
+    return JSON.parse(JSON.stringify(apps));
 }
 
 export async function approveApplicantAction(appId, message) {
@@ -452,18 +438,8 @@ export async function getUserProfileAction() {
     const user = await User.findById(auth.userId).lean();
     if (!user) return null;
 
-    const data = { ...user, _id: user._id.toString() };
-    if (data.employeeOf) data.employeeOf = data.employeeOf.toString();
-
-    // Ensure all internal ObjectIDs in arrays are strings
-    if (data.savedJobs) data.savedJobs = data.savedJobs.map(id => id.toString());
-    if (data.searchHistory) {
-        data.searchHistory = data.searchHistory.map(item => ({
-            ...item,
-            _id: item._id ? item._id.toString() : undefined,
-            timestamp: item.timestamp ? item.timestamp.toISOString() : undefined
-        }));
-    }
+    // Deeply serialize to remove any non-plain object properties (like ObjectId buffers)
+    const data = JSON.parse(JSON.stringify(user));
 
     // Remove irrelevant fields based on role
     if (data.role === 'company' || data.role === 'employee') {
@@ -538,7 +514,7 @@ export async function getCompanyEmployeesAction() {
         .select('name email employeeRole createdAt')
         .sort({ createdAt: -1 })
         .lean();
-    return employees.map(e => ({ ...e, _id: e._id.toString() }));
+    return JSON.parse(JSON.stringify(employees));
 }
 
 export async function addEmployeeAction(data) {
@@ -630,7 +606,7 @@ export async function getPublicSeekerAction(seekerId) {
     await connectDB();
     const seeker = await User.findById(seekerId).lean();
     if (!seeker || seeker.role !== 'seeker') return null;
-    return { ...seeker, _id: seeker._id.toString() };
+    return JSON.parse(JSON.stringify(seeker));
 }
 
 export async function deleteAccountAction() {
@@ -690,8 +666,5 @@ export async function getEmployeeProfileAction(employeeId) {
         throw new Error("You do not have permission to view this profile");
     }
 
-    const data = { ...employee, _id: employee._id.toString() };
-    if (data.employeeOf) data.employeeOf = data.employeeOf.toString();
-
-    return data;
+    return JSON.parse(JSON.stringify(employee));
 }
