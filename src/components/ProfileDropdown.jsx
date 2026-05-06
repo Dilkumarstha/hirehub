@@ -1,83 +1,130 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { User, Settings, LogOut, Briefcase } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { User, Settings, LogOut, ChevronDown, LayoutDashboard, UserCircle } from "lucide-react";
 import { logoutAction } from "@/lib/actions";
 
 export default function ProfileDropdown({ user }) {
     const [isOpen, setIsOpen] = useState(false);
-    const dropdownRef = useRef(null);
 
-    // Close dropdown when clicking outside
-    useEffect(() => {
-        function handleClickOutside(event) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false);
+    const menuVariants = {
+        hidden: {
+            opacity: 0,
+            y: 10,
+            scale: 0.95,
+            transition: { duration: 0.2, ease: "easeIn" }
+        },
+        visible: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            transition: {
+                type: "spring",
+                stiffness: 300,
+                damping: 24
             }
         }
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    };
 
-    const userInitial = user?.name ? user.name.charAt(0).toUpperCase() : (user?.role === 'company' ? 'C' : 'S');
+    const itemVariants = {
+        hidden: { x: -10, opacity: 0 },
+        visible: i => ({
+            x: 0,
+            opacity: 1,
+            transition: {
+                delay: i * 0.05,
+                duration: 0.3
+            }
+        })
+    };
 
     return (
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative">
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-bold text-lg shadow-md hover:shadow-lg transition-transform hover:scale-105"
+                className="flex items-center gap-3 p-1 pr-3 rounded-full hover:bg-gray-50 transition-all border border-transparent hover:border-gray-100 group"
             >
-                {userInitial}
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white font-black shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform overflow-hidden border-2 border-white">
+                    {user?.profilePic ? (
+                        <img src={user.profilePic} alt={user.name} className="w-full h-full object-cover" />
+                    ) : (
+                        <User className="w-5 h-5" />
+                    )}
+                </div>
+                <div className="hidden sm:block text-left">
+                    <p className="text-xs font-black text-gray-900 leading-none mb-1">{user?.name || "Member"}</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{user?.role}</p>
+                </div>
+                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
 
-            {isOpen && (
-                <div className="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl py-2 border border-gray-100 z-[100] overflow-hidden">
-                    <div className="px-4 py-3 border-b border-gray-50 bg-gray-50/50">
-                        <p className="text-sm font-bold text-gray-900 truncate">{user?.name || "User"}</p>
-                        <p className="text-xs font-medium text-gray-500 capitalize">{user?.role} Account</p>
-                    </div>
-
-                    <div className="py-2">
-                        {user.role === 'company' ? (
-                            <Link
-                                href="/company/dashboard"
-                                onClick={() => setIsOpen(false)}
-                                className="flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
-                            >
-                                <Briefcase className="w-4 h-4 mr-3" /> Dashboard
-                            </Link>
-                        ) : (
-                            <Link
-                                href="/seeker/dashboard"
-                                onClick={() => setIsOpen(false)}
-                                className="flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
-                            >
-                                <Briefcase className="w-4 h-4 mr-3" /> My Applications
-                            </Link>
-                        )}
-
-                        <Link
-                            href="/profile"
+            <AnimatePresence>
+                {isOpen && (
+                    <>
+                        {/* Backdrop for closing */}
+                        <div
+                            className="fixed inset-0 z-40"
                             onClick={() => setIsOpen(false)}
-                            className="flex items-center px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
-                        >
-                            <Settings className="w-4 h-4 mr-3" /> Edit Profile
-                        </Link>
-                    </div>
+                        />
 
-                    <div className="border-t border-gray-50 py-1">
-                        <form action={logoutAction}>
-                            <button
-                                type="submit"
-                                className="flex w-full items-center px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
-                            >
-                                <LogOut className="w-4 h-4 mr-3" /> Sign out
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            )}
+                        <motion.div
+                            variants={menuVariants}
+                            initial="hidden"
+                            animate="visible"
+                            exit="hidden"
+                            className="absolute right-0 mt-3 w-64 bg-white/90 backdrop-blur-xl rounded-3xl shadow-premium border border-white z-50 overflow-hidden"
+                        >
+                            <div className="p-5 border-b border-gray-100 bg-gray-50/50">
+                                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">Signed in as</p>
+                                <p className="text-sm font-black text-gray-900 truncate">{user?.email}</p>
+                            </div>
+
+                            <div className="p-2">
+                                {[
+                                    {
+                                        label: 'Dashboard',
+                                        href: user?.role === 'seeker' ? '/seeker/dashboard' : '/company/dashboard',
+                                        icon: LayoutDashboard
+                                    },
+                                    {
+                                        label: 'Profile',
+                                        href: '/profile',
+                                        icon: UserCircle
+                                    },
+                                    {
+                                        label: 'Public View',
+                                        href: user?.role === 'seeker' ? `/seeker/${user._id}` : `/company/${user._id}`,
+                                        icon: User
+                                    }
+                                ].map((item, i) => (
+                                    <motion.div key={item.label} custom={i} variants={itemVariants}>
+                                        <Link
+                                            href={item.href}
+                                            onClick={() => setIsOpen(false)}
+                                            className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-gray-600 hover:text-primary hover:bg-soft transition-all group"
+                                        >
+                                            <item.icon className="w-4 h-4 text-gray-400 group-hover:text-primary transition-colors" />
+                                            {item.label}
+                                        </Link>
+                                    </motion.div>
+                                ))}
+                            </div>
+
+                            <div className="p-2 border-t border-gray-100">
+                                <motion.button
+                                    onClick={() => logoutAction()}
+                                    className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-red-500 hover:bg-red-50 transition-all group"
+                                >
+                                    <LogOut className="w-4 h-4 text-red-300 group-hover:text-red-500 transition-colors" />
+                                    Sign Out
+                                </motion.button>
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

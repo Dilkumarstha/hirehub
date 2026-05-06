@@ -1,19 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f9fafb;
-  --foreground: #111827;
+  --background: #fdfdfd;
+  --foreground: #0a0a0c;
+  
+  /* Sophisticated Brand Palette */
+  --brand-primary: #5850eb;
+  --brand-primary-links: #4f46e5;
+  --brand-secondary: #0f172a;
+  --brand-accent: #f43f5e;
+  --brand-soft: #f1f5f9;
+  --brand-glass: rgba(255, 255, 255, 0.7);
+  
+  /* Surface colors */
+  --surface-low: #ffffff;
+  --surface-mid: #f8fafc;
+  --surface-high: #f1f5f9;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  
+  --color-primary: var(--brand-primary);
+  --color-secondary: var(--brand-secondary);
+  --color-accent: var(--brand-accent);
+  --color-soft: var(--brand-soft);
+  --color-surface: var(--surface-low);
+  
+  --shadow-premium: 0 20px 50px rgba(0, 0, 0, 0.05);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  
+  --radius-huge: 2.5rem;
+  --radius-button: 1rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Utilities for consistent modern UI */
+.glass {
+  background: var(--brand-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.text-gradient {
+  background: linear-gradient(to right, var(--brand-primary), #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }

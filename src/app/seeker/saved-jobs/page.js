@@ -2,13 +2,14 @@ import { getSavedJobsAction } from "@/lib/actions";
 import Link from "next/link";
 import { Building2, Calendar, MapPin, DollarSign, ChevronRight, BookmarkX } from "lucide-react";
 import SaveJobButton from "@/components/SaveJobButton";
+import { AnimatedHeader, AnimatedList, AnimatedItem, AnimatedSection } from "@/components/PageAnimations";
 
 export default async function SavedJobs() {
     const jobs = await getSavedJobsAction();
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <AnimatedHeader className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Saved Jobs</h1>
                     <p className="text-gray-500 mt-1">Review and apply to jobs you've bookmarked</p>
@@ -16,7 +17,7 @@ export default async function SavedJobs() {
                 <div className="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-lg font-semibold text-sm border border-indigo-100">
                     {jobs.length} Bookmarks
                 </div>
-            </div>
+            </AnimatedHeader>
 
             {jobs.length === 0 ? (
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
@@ -30,9 +31,9 @@ export default async function SavedJobs() {
                     </Link>
                 </div>
             ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <AnimatedList className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {jobs.map(job => (
-                        <div key={job._id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col hover:shadow-xl hover:border-indigo-100 transition-all duration-300 group hover:-translate-y-1 relative">
+                        <AnimatedItem key={job._id} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col hover:shadow-xl hover:border-indigo-100 transition-all duration-300 group relative">
                             <div className="flex justify-between items-start mb-5">
                                 <div className="flex items-center gap-4">
                                     <div className="w-14 h-14 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl flex items-center justify-center border border-indigo-100/50 shadow-inner group-hover:bg-indigo-600 transition-colors duration-300">
@@ -75,9 +76,9 @@ export default async function SavedJobs() {
                                     View Role <ChevronRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
                                 </Link>
                             </div>
-                        </div>
+                        </AnimatedItem>
                     ))}
-                </div>
+                </AnimatedList>
             )}
         </div>
     );

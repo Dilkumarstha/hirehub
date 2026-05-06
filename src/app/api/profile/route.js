@@ -10,7 +10,17 @@ export async function GET(req) {
 
     const user = await User.findById(auth.userId).lean();
     if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
-    return NextResponse.json({ ...user, _id: user._id.toString() });
+    const data = { ...user, _id: user._id.toString() };
+
+    if (data.role === 'company' || data.role === 'employee') {
+        const seekerFields = ['skills', 'education', 'gender', 'dateOfBirth', 'sectors', 'designation', 'aboutMe', 'cvUrl', 'projects', 'experience', 'achievements', 'training', 'languages', 'savedJobs', 'searchHistory'];
+        seekerFields.forEach(field => delete data[field]);
+    } else if (data.role === 'seeker') {
+        const companyFields = ['companyName', 'description', 'location', 'employeeOf', 'employeeRole', 'companyEmail', 'companyPhone', 'website'];
+        companyFields.forEach(field => delete data[field]);
+    }
+
+    return NextResponse.json(data);
 }
 
 export async function PATCH(req) {

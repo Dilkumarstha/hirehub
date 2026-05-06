@@ -32,7 +32,8 @@ export async function POST(req) {
             try {
                 await mkdir(uploadDir, { recursive: true });
             } catch (e) { }
-            const filename = `${Date.now()}-${cvFile.name}`;
+            const safeName = cvFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+            const filename = `${Date.now()}-${safeName}`;
             await writeFile(path.join(uploadDir, filename), buffer);
             cvUrl = `/uploads/${filename}`;
         }

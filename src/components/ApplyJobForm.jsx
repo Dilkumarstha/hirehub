@@ -11,6 +11,7 @@ export default function ApplyJobForm({ jobId }) {
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState("");
     const [mounted, setMounted] = useState(false);
+    const [cvFile, setCvFile] = useState(null);
 
     useEffect(() => {
         setMounted(true);
@@ -90,12 +91,24 @@ export default function ApplyJobForm({ jobId }) {
                                 type="file"
                                 name="cv"
                                 accept=".pdf,.doc,.docx"
+                                onChange={(e) => setCvFile(e.target.files[0])}
                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             />
                             <div className="flex flex-col items-center justify-center text-center pointer-events-none py-2">
                                 <UploadCloud className="w-8 h-8 text-indigo-400 mb-2" />
-                                <span className="text-sm font-bold text-indigo-600">Click to upload or drag and drop</span>
-                                <span className="text-xs text-gray-400 font-medium mt-1">PDF, DOC, DOCX up to 5MB</span>
+                                {cvFile ? (
+                                    <div className="bg-indigo-50 px-4 py-2 rounded-lg border border-indigo-100 animate-in fade-in zoom-in duration-300">
+                                        <span className="text-sm font-bold text-indigo-700 flex items-center">
+                                            <FileText className="w-4 h-4 mr-2" />
+                                            {cvFile.name}
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <span className="text-sm font-bold text-indigo-600">Click to upload or drag and drop</span>
+                                        <span className="text-xs text-gray-400 font-medium mt-1">PDF, DOC, DOCX up to 5MB</span>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>

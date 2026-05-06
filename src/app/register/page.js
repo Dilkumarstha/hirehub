@@ -4,7 +4,8 @@ import { useState } from "react";
 import { registerAction } from "@/lib/actions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UserPlus, User, Building2, Mail, Lock, UserCircle, Briefcase, MapPin, AlignLeft, GraduationCap } from "lucide-react";
+import { UserPlus, User, Building2, Mail, Lock, UserCircle, Briefcase, MapPin, AlignLeft, GraduationCap, Sparkles } from "lucide-react";
+
 
 export default function Register() {
     const [role, setRole] = useState("seeker");
@@ -85,22 +86,26 @@ export default function Register() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                             {/* General Fields */}
                             <div className="space-y-2 md:col-span-2">
-                                <label className="block text-sm font-bold text-gray-700 ml-1">Full Name</label>
+                                <label className="block text-sm font-bold text-gray-700 ml-1">
+                                    {role === 'company' ? 'Owner Name' : 'Full Name'}
+                                </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                         <UserCircle className="h-5 w-5 text-gray-400" />
                                     </div>
-                                    <input name="name" type="text" required className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all font-medium" placeholder="John Doe" />
+                                    <input name="name" type="text" required className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all font-medium" placeholder={role === 'company' ? "Owner" : "Your Name"} />
                                 </div>
                             </div>
 
                             <div className="space-y-2 md:col-span-2">
-                                <label className="block text-sm font-bold text-gray-700 ml-1">Email address</label>
+                                <label className="block text-sm font-bold text-gray-700 ml-1">
+                                    {role === 'company' ? 'Company Email' : 'Email address'}
+                                </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                         <Mail className="h-5 w-5 text-gray-400" />
                                     </div>
-                                    <input name="email" type="email" required className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all font-medium" placeholder="you@example.com" />
+                                    <input name="email" type="email" required className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all font-medium" placeholder={role === 'company' ? "hr@company.com" : "you@example.com"} />
                                 </div>
                             </div>
 
@@ -138,7 +143,7 @@ export default function Register() {
                                 </>
                             )}
 
-                            {/* Company Specific Fields */}
+                            {/* Employer / Company Specific Fields */}
                             {role === 'company' && (
                                 <>
                                     <div className="space-y-2 md:col-span-2">
@@ -147,25 +152,15 @@ export default function Register() {
                                             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                                 <Building2 className="h-5 w-5 text-gray-400" />
                                             </div>
-                                            <input name="companyName" type="text" className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-violet-500/20 focus:border-violet-500 focus:bg-white transition-all font-medium" placeholder="Acme Corp" />
+                                            <input name="companyName" type="text" required className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-violet-500/20 focus:border-violet-500 focus:bg-white transition-all font-medium" placeholder="Acme Corp" />
                                         </div>
                                     </div>
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label className="block text-sm font-bold text-gray-700 ml-1">Headquarters Location</label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                                <MapPin className="h-5 w-5 text-gray-400" />
-                                            </div>
-                                            <input name="location" type="text" className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-violet-500/20 focus:border-violet-500 focus:bg-white transition-all font-medium" placeholder="San Francisco, CA" />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label className="block text-sm font-bold text-gray-700 ml-1">Company Overview</label>
-                                        <div className="relative">
-                                            <div className="absolute top-4 left-0 pl-4 flex items-start pointer-events-none">
-                                                <AlignLeft className="h-5 w-5 text-gray-400" />
-                                            </div>
-                                            <textarea name="description" rows={3} placeholder="Describe your company culture and mission..." className="block w-full pl-11 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-2xl placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-violet-500/20 focus:border-violet-500 focus:bg-white transition-all font-medium resize-y" />
+                                    <div className="md:col-span-2">
+                                        <div className="bg-violet-50 border border-violet-100 rounded-2xl p-4 flex gap-3 items-start">
+                                            <Sparkles className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
+                                            <p className="text-xs text-violet-700 font-medium leading-relaxed">
+                                                You are creating the <strong>Owner Account</strong>. You'll be able to add employees and fill in location/details once your account is ready.
+                                            </p>
                                         </div>
                                     </div>
                                 </>

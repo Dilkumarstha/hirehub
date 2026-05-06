@@ -8,6 +8,11 @@ const jobSchema = new mongoose.Schema({
     salary: { type: String },
     jobType: { type: String, enum: ['Full-time', 'Part-time', 'Contract', 'Internship'], required: true },
     qualification: { type: String },
+    requiredSkills: [{ type: String }],
+    deadline: { type: Date },
 }, { timestamps: true });
+if (mongoose.models.Job) {
+    delete mongoose.models.Job;
+}
 
-export default mongoose.models.Job || mongoose.model('Job', jobSchema);
+export default mongoose.model('Job', jobSchema);
